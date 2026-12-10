@@ -89,26 +89,66 @@
 
 ##TESTING UPDATED VECTOR STORE WITH CHUNKS
 
-from app.services.embedding_service import generate_embeddings
-from app.services.vector_store import VectorStore
+# from app.services.embedding_service import generate_embeddings
+# from app.services.vector_store import VectorStore
 
-chunks = [
-    "Redis is an in-memory database used for caching.",
-    "SQL databases store structured relational data.",
-    "FAISS is used for efficient similarity search."
-]
+# chunks = [
+#     "Redis is an in-memory database used for caching.",
+#     "SQL databases store structured relational data.",
+#     "FAISS is used for efficient similarity search."
+# ]
 
-embeddings = generate_embeddings(chunks)
+# embeddings = generate_embeddings(chunks)
 
-store = VectorStore()
-store.add_embeddings(embeddings, chunks)
+# store = VectorStore()
+# store.add_embeddings(embeddings, chunks)
 
-query = "What is Redis used for?"
-query_embedding = generate_embeddings([query])[0]
+# query = "What is Redis used for?"
+# query_embedding = generate_embeddings([query])[0]
 
-results = store.search(query_embedding, k=3)
+# results = store.search(query_embedding, k=3)
 
-for result in results:
-    print("Chunk:", result["chunk"])
-    print("Distance:", result["distance"])
-    print()
+# for result in results:
+#     print("Chunk:", result["chunk"])
+#     print("Distance:", result["distance"])
+#     print()
+
+
+##VERIFY GENAI SETUP
+
+# from dotenv import load_dotenv
+# from google import genai
+# import os
+
+# load_dotenv()
+
+# api_key = os.getenv("GEMINI_API_KEY")
+
+# client = genai.Client(api_key=api_key)
+
+# response = client.models.generate_content(
+#     model="gemini-3.5-flash-lite",
+#     contents="Explain RAG in two simple sentences."
+# )
+
+# print(response.text)
+
+##TEST LLM SERVICE INDEPENDENTLY
+
+
+# from app.services.llm_service import generate_answer
+
+# context = """
+# Database sharding is a technique that splits a large dataset
+# across multiple database instances.
+
+# It helps distribute the data and workload so that a single
+# database server does not have to handle everything.
+# """
+
+# query = "What is database sharding and why is it used?"
+
+# answer = generate_answer(query, context)
+
+# print("Question:", query)
+# print("\nGenerated Answer:", answer)

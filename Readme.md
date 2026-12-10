@@ -31,3 +31,23 @@ We'll use FAISS(Facebook AI Similarity Search) to perform similarity searches ov
 
 lesser euclidean distance more similar the vectors are
 IndexFlatL2 performs an exact search by comparing against stored vectors. It does not use an approximate search algorithm.
+
+
+document_service.py coordinates four existing components:
+Component	            Responsibility
+pdf_service.py	        Extract PDF text
+text_chunker.py	        Split text
+embedding_service.py	Generate vectors
+vector_store.py	        Store vectors and chunks
+
+This separation keeps your API routes clean.
+
+
+FastAPI automatically:
+1. Reads the JSON request body.
+2. Validates it against SearchRequest.
+3. Creates a SearchRequest object.
+4. Passes that object to the function as request.
+
+
+Note: Pydantic already validates that top_k is an integer. This condition adds our custom business validation.
