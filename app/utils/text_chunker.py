@@ -15,3 +15,23 @@ def chunk_text(text, chunk_size=1000, overlap=200):
         chunks.append(chunk)
 
     return chunks
+
+
+
+def chunk_pages(pages, chunk_size=1000, overlap=200):
+    all_chunks = []
+
+    for page in pages:
+        page_chunks = chunk_text(
+            page["text"],
+            chunk_size,
+            overlap 
+        )
+
+        for chunk in page_chunks:
+            all_chunks.append({
+                "text": chunk,
+                "page_number": page["page_number"]
+            })
+
+    return all_chunks

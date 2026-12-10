@@ -152,3 +152,32 @@
 
 # print("Question:", query)
 # print("\nGenerated Answer:", answer)
+
+
+##TEST PAGE-WISE EXTRACTION FROM PDF
+
+# from app.services.pdf_service import extract_pages_from_pdf
+
+# pages = extract_pages_from_pdf("system design.pdf")
+
+# print("Total pages extracted:", len(pages))
+
+# for page in pages[:3]:
+#     print("\nPage:", page["page_number"])
+#     print("Text preview:", page["text"][:200])
+
+
+##TEST PAGE-WISE CHUNKING
+
+# from app.services.pdf_service import extract_pages_from_pdf
+# from app.utils.text_chunker import chunk_pages
+
+# pages = extract_pages_from_pdf("system design.pdf")
+
+# chunks = chunk_pages(pages)
+
+# print("Total chunks:", len(chunks))
+
+# for chunk in chunks[:5]:
+#     print("\nPage:", chunk["page_number"])
+#     print("Chunk preview:", chunk["text"][:150])
