@@ -1,6 +1,7 @@
 
 from fastapi import FastAPI
 from app.routes.document_routes import router as document_router
+from app.routes.search_routes import router as search_router
 
 app = FastAPI(
     title="AI Document Assistant",
@@ -17,3 +18,4 @@ def home():
 
 
 app.include_router(document_router)
+app.include_router(search_router)
