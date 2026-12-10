@@ -1,0 +1,19 @@
+
+from fastapi import FastAPI
+from app.routes.document_routes import router as document_router
+
+app = FastAPI(
+    title="AI Document Assistant",
+    description="Upload and process PDF documents",
+    version="1.0.0"
+)
+
+
+@app.get("/")
+def home():
+    return {
+        "message": "AI Document Assistant is running!"
+    }
+
+
+app.include_router(document_router)

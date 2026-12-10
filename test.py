@@ -1,0 +1,114 @@
+# #TESTING THE PDF SERVICE
+
+# from app.services.pdf_service import extract_text_from_pdf
+
+# text = extract_text_from_pdf("system design.pdf")
+
+# print(text)
+
+## TESTING THE TEXT CHUNKER
+
+# from app.utils.text_chunker import chunk_text
+
+# text = "A" * 2500
+
+# chunks = chunk_text(text)
+
+# print("Total chunks:", len(chunks))
+
+# for i, chunk in enumerate(chunks):
+#     print(f"Chunk {i + 1}: {len(chunk)} characters")
+
+
+## TESTING THE NUMERICAL EMBEDDINGS
+
+# from app.services.embedding_service import generate_embeddings
+
+# chunks = [
+#     "Redis is an in-memory database used for caching.",
+#     "SQL databases store structured relational data.",
+#     "FAISS is used for efficient similarity search."
+# ]
+
+# embeddings = generate_embeddings(chunks)
+
+# print("Number of embeddings:", len(embeddings))
+# print("Embedding dimensions:", embeddings.shape)
+# print("First embedding:", embeddings[0])
+
+
+# # TESTING FAISS VECTOR STORE WITH RANDOM EMBEDDINGS
+
+# import numpy as np
+# from app.services.vector_store import VectorStore
+
+# # Sample embeddings
+# embeddings = np.random.random((3, 384)).astype("float32")
+
+# # Create vector store
+# store = VectorStore()
+
+# # Add embeddings
+# store.add_embeddings(embeddings)
+
+# # Search using the first embedding
+# distances, indices = store.search(embeddings[0], k=2)
+
+# print("Distances:", distances)# distance between the first and third embeddings. Lower distance greater similarity
+# print("Indices:", indices)
+
+## TESTING ENTIRE PIPELINE
+
+# from app.services.embedding_service import generate_embeddings
+# from app.services.vector_store import VectorStore
+
+# chunks = [
+#     "SQL databases store structured relational data.",
+#     "Redis is an in-memory database used for caching.",
+#     "FAISS is used for efficient similarity search."
+# ]
+
+# # Generate embeddings
+# embeddings = generate_embeddings(chunks)
+
+# # Create FAISS vector store
+# store = VectorStore(dimension=384)
+
+# # Add embeddings
+# store.add_embeddings(embeddings)
+
+# # Search using a question
+# query = "What is Redis used for?"
+# query_embedding = generate_embeddings([query])[0]
+
+# distances, indices = store.search(query_embedding, k=3)
+
+# # Display results
+# for index in indices[0]:
+#     print(chunks[index])
+
+##TESTING UPDATED VECTOR STORE WITH CHUNKS
+
+from app.services.embedding_service import generate_embeddings
+from app.services.vector_store import VectorStore
+
+chunks = [
+    "Redis is an in-memory database used for caching.",
+    "SQL databases store structured relational data.",
+    "FAISS is used for efficient similarity search."
+]
+
+embeddings = generate_embeddings(chunks)
+
+store = VectorStore()
+store.add_embeddings(embeddings, chunks)
+
+query = "What is Redis used for?"
+query_embedding = generate_embeddings([query])[0]
+
+results = store.search(query_embedding, k=3)
+
+for result in results:
+    print("Chunk:", result["chunk"])
+    print("Distance:", result["distance"])
+    print()
