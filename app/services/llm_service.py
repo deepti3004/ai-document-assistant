@@ -25,9 +25,13 @@ Answer the user's question using ONLY the provided context.
 
 Instructions:
 1. Give a clear and accurate answer.
-2. Do not introduce information that is not present in the context.
-3. If the context does not contain the answer, say:
+2. Cite supporting information using the exact source labels
+   provided in the context, such as [Source 1].
+3. Place citations immediately after the relevant statements.
+4. Do not invent or modify source labels.
+5. If the context does not contain the answer, say:
    "I could not find sufficient information in the uploaded documents."
+6. Do not use external knowledge.
 
 Context:
 {context}
