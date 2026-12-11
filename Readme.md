@@ -51,3 +51,21 @@ FastAPI automatically:
 
 
 Note: Pydantic already validates that top_k is an integer. This condition adds our custom business validation.
+
+
+FAISS – faiss.index
+Stores numerical vectors
+- Stores document embeddings.
+- Performs similarity searches.
+- Returns matching vector positions and distances.
+
+
+Pickle – chunks.pkl
+Stores document information
+- Stores actual document text.
+- Stores PDF filenames.
+- Stores page numbers.
+- Maintains the correspondence between vectors and chunks.
+
+
+FAISS tells you which document chunk is relevant, while Pickle helps you retrieve the actual content of that chunk.
