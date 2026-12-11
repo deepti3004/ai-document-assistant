@@ -181,3 +181,46 @@
 # for chunk in chunks[:5]:
 #     print("\nPage:", chunk["page_number"])
 #     print("Chunk preview:", chunk["text"][:150])
+
+
+##TEST UPDATED VECTOR STORE
+
+
+from app.services.embedding_service import generate_embeddings
+from app.services.vector_store import VectorStore
+
+chunks = [
+    {
+        "text": "Redis is an in-memory database used for caching.",
+        "filename": "database.pdf",
+        "page_number": 2
+    },
+    {
+        "text": "SQL databases store structured relational data.",
+        "filename": "database.pdf",
+        "page_number": 3
+    },
+    {
+        "text": "FAISS is used for efficient similarity search.",
+        "filename": "ai.pdf",
+        "page_number": 7
+    }
+]
+
+texts = [chunk["text"] for chunk in chunks]
+
+embeddings = generate_embeddings(texts)
+
+store = VectorStore()
+store.add_embeddings(embeddings, chunks)
+
+query = "What is Redis used for?"
+query_embedding = generate_embeddings([query])[0]
+
+results = store.search(query_embedding, k=3)
+
+for result in results:
+    print("\nChunk:", result["chunk"])
+    print("Filename:", result["filename"])
+    print("Page:", result["page_number"])
+    print("Distance:", result["distance"])

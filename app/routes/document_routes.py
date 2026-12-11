@@ -57,7 +57,7 @@ async def upload_document(file: UploadFile = File(...)):
         # process_document() handles document processing and indexing,
         # such as text extraction, chunking, embedding generation,
         # and storing embeddings in the vector store.
-        result = process_document(file_path)
+        result = process_document(file_path, file.filename)
 
         # Return the upload information along with the processing results.
         # **result unpacks the dictionary returned by process_document()
