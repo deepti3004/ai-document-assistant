@@ -5,7 +5,8 @@ from uuid import uuid4
 
 from app.services.document_service import (
     process_document,
-    get_all_documents
+    get_all_documents,
+    delete_document
 )
 
 # prefix: Every endpoint defined in this router starts with /documents.
@@ -139,3 +140,26 @@ async def upload_document(file: UploadFile = File(...)):
         # Closes the uploaded file and releases its resources.
         # This executes whether processing succeeds or fails.
         await file.close()
+        
+        
+        
+@router.delete("/{document_id}")
+def delete_document_route(document_id: str):
+
+    result = delete_document(document_id)
+
+    if result is None:
+        raise HTTPException(
+            status_code=404,
+            detail="Document not found"
+        )
+
+    file_path = UPLOAD_DIR / f"{document_id}.pdf"
+
+    if file_path.exists():
+        file_path.unlink()
+
+    return {
+        "message": "Document deleted successfully",
+        **result
+    }

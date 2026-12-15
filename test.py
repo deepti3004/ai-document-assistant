@@ -228,42 +228,67 @@
 
 ##TEST PERSISTENCE INDEPENDENTLY
 
-from app.services.embedding_service import generate_embeddings
+# from app.services.embedding_service import generate_embeddings
+# from app.services.vector_store import VectorStore
+
+# # Create a vector store and add sample data
+# chunks = [
+#     {
+#         "text": "Redis is an in-memory database used for caching.",
+#         "filename": "database.pdf",
+#         "page_number": 2
+#     },
+#     {
+#         "text": "FAISS performs efficient similarity search.",
+#         "filename": "ai.pdf",
+#         "page_number": 7
+#     }
+# ]
+
+# texts = [chunk["text"] for chunk in chunks]
+# embeddings = generate_embeddings(texts)
+
+# store = VectorStore()
+# store.add_embeddings(embeddings, chunks)
+
+# print("Data saved successfully!")
+
+# # Create a NEW instance to simulate a server restart
+# new_store = VectorStore()
+
+# query = "What is Redis used for?"
+# query_embedding = generate_embeddings([query])[0]
+
+# results = new_store.search(query_embedding, k=2)
+
+# print("\nResults after loading saved index:")
+
+# for result in results:
+#     print("\nChunk:", result["chunk"])
+#     print("Filename:", result["filename"])
+#     print("Page:", result["page_number"])
+
+
 from app.services.vector_store import VectorStore
 
-# Create a vector store and add sample data
-chunks = [
-    {
-        "text": "Redis is an in-memory database used for caching.",
-        "filename": "database.pdf",
-        "page_number": 2
-    },
-    {
-        "text": "FAISS performs efficient similarity search.",
-        "filename": "ai.pdf",
-        "page_number": 7
-    }
-]
+# print("VectorStore imported successfully")
 
-texts = [chunk["text"] for chunk in chunks]
-embeddings = generate_embeddings(texts)
+# store = VectorStore()
 
-store = VectorStore()
-store.add_embeddings(embeddings, chunks)
+# print("Vector store loaded")
+# print("Before deletion:", len(store.chunks))
 
-print("Data saved successfully!")
+# document_id = input("Enter document ID to delete: ")
 
-# Create a NEW instance to simulate a server restart
+# deleted_count = store.delete_document(document_id)
+
+# print("Deleted chunks:", deleted_count)
+# print("After deletion:", len(store.chunks))
+# print("FAISS vectors:", store.index.ntotal)
+
+print("\nReloading vector store...")
+
 new_store = VectorStore()
 
-query = "What is Redis used for?"
-query_embedding = generate_embeddings([query])[0]
-
-results = new_store.search(query_embedding, k=2)
-
-print("\nResults after loading saved index:")
-
-for result in results:
-    print("\nChunk:", result["chunk"])
-    print("Filename:", result["filename"])
-    print("Page:", result["page_number"])
+print("Reloaded chunks:", len(new_store.chunks))
+print("Reloaded vectors:", new_store.index.ntotal)

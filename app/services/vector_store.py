@@ -180,3 +180,46 @@ class VectorStore:
 
         # Return all retrieved chunks along with their metadata and distances.
         return results
+
+
+    def delete_document(self, document_id):
+
+        # Find chunks that belong to other documents
+        remaining_chunks = []
+        remaining_embeddings = []
+    
+        for i, chunk in enumerate(self.chunks):
+    
+            if chunk.get("document_id") != document_id:
+    
+                remaining_chunks.append(chunk)
+    
+                # Reconstruct the original embedding from FAISS
+                embedding = self.index.reconstruct(i)
+                remaining_embeddings.append(embedding)
+
+        deleted_count = len(self.chunks) - len(remaining_chunks)
+
+        if deleted_count == 0:
+            return 0
+
+        # Create a fresh FAISS index
+        new_index = faiss.IndexFlatL2(self.index.d)
+
+        # Add embeddings belonging to remaining documents
+        if remaining_embeddings:
+            embeddings = np.asarray(
+                remaining_embeddings,
+                dtype="float32"
+            )
+
+            new_index.add(embeddings)
+
+        # Replace old index and metadata
+        self.index = new_index
+        self.chunks = remaining_chunks
+
+        # Persist updated data
+        self.save()
+
+        return deleted_count

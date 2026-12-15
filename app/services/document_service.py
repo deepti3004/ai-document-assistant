@@ -74,3 +74,15 @@ def get_all_documents():
         result.append(document)
 
     return result
+
+
+def delete_document(document_id):
+    deleted_count = vector_store.delete_document(document_id)
+
+    if deleted_count == 0:
+        return None
+
+    return {
+        "document_id": document_id,
+        "deleted_chunks": deleted_count
+    }
