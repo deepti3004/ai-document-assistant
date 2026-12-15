@@ -8,7 +8,7 @@ from app.services.vector_store import VectorStore
 vector_store = VectorStore()
 
 
-def process_document(pdf_path, filename):
+def process_document(pdf_path, filename, document_id):
 
     # Step 1: Extract text page by page
     pages = extract_pages_from_pdf(pdf_path)
@@ -25,6 +25,7 @@ def process_document(pdf_path, filename):
     # Step 3: Add filename metadata to every chunk
     for chunk in chunks:
         chunk["filename"] = filename
+        chunk["document_id"] = document_id
 
     # Step 4: Generate embeddings from chunk text
     texts = [chunk["text"] for chunk in chunks]
@@ -38,3 +39,38 @@ def process_document(pdf_path, filename):
         "total_characters": sum(len(page["text"]) for page in pages),
         "total_chunks": len(chunks)
     }
+
+
+def get_all_documents():
+
+    documents = {}
+
+    for chunk in vector_store.chunks:
+
+        filename = chunk.get("filename", "Unknown")
+        document_id = chunk.get("document_id") or f"legacy-{filename}"
+
+        if document_id not in documents:
+
+            documents[document_id] = {
+                "document_id": document_id,
+                "filename": filename,
+                "total_chunks": 0,
+                "pages": set()
+            }
+
+        documents[document_id]["total_chunks"] += 1
+
+        page_number = chunk.get("page_number")
+
+        if page_number is not None:
+            documents[document_id]["pages"].add(page_number)
+
+    result = []
+
+    for document in documents.values():
+        document["pages"] = sorted(document["pages"])
+        document["total_pages"] = len(document["pages"])
+        result.append(document)
+
+    return result
