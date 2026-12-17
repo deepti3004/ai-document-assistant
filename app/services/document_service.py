@@ -1,12 +1,31 @@
+
+import hashlib
+
 from app.services.pdf_service import extract_pages_from_pdf
 from app.utils.text_chunker import chunk_pages
 from app.services.embedding_service import generate_embeddings
 from app.services.vector_store import VectorStore
-import hashlib
 
 
 # Create one vector store instance
 vector_store = VectorStore()
+
+
+def calculate_file_hash(file_content):
+    return hashlib.sha256(file_content).hexdigest()
+
+
+def find_duplicate_document(file_hash):
+
+    for chunk in vector_store.chunks:
+
+        if chunk.get("file_hash") == file_hash:
+            return {
+                "document_id": chunk.get("document_id"),
+                "filename": chunk.get("filename")
+            }
+
+    return None
 
 
 def process_document(pdf_path, filename, document_id, file_hash):
@@ -23,17 +42,17 @@ def process_document(pdf_path, filename, document_id, file_hash):
     if not chunks:
         raise ValueError("No text chunks generated")
 
-    # Step 3: Add filename metadata to every chunk
+    # Step 3: Add metadata to every chunk
     for chunk in chunks:
         chunk["filename"] = filename
         chunk["document_id"] = document_id
         chunk["file_hash"] = file_hash
 
-    # Step 4: Generate embeddings from chunk text
+    # Step 4: Generate embeddings
     texts = [chunk["text"] for chunk in chunks]
     embeddings = generate_embeddings(texts)
 
-    # Step 5: Store embeddings and metadata in FAISS
+    # Step 5: Store embeddings and metadata
     vector_store.add_embeddings(embeddings, chunks)
 
     return {
@@ -53,7 +72,6 @@ def get_all_documents():
         document_id = chunk.get("document_id") or f"legacy-{filename}"
 
         if document_id not in documents:
-
             documents[document_id] = {
                 "document_id": document_id,
                 "filename": filename,
@@ -79,6 +97,7 @@ def get_all_documents():
 
 
 def delete_document(document_id):
+
     deleted_count = vector_store.delete_document(document_id)
 
     if deleted_count == 0:
@@ -88,7 +107,3 @@ def delete_document(document_id):
         "document_id": document_id,
         "deleted_chunks": deleted_count
     }
-    
-    
-def calculate_file_hash(file_content):
-    return hashlib.sha256(file_content).hexdigest()
