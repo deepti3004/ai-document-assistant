@@ -88,3 +88,67 @@ How it works:
 - Corrupted PDFs → 422
 - Failed uploads → automatic file cleanup
 - Duplicate PDFs → 409
+
+
+SQLAlchemy is a Python library (ORM) used to interact with databases using Python code instead of writing SQL queries manually.
+
+It acts as a bridge between your Python application and a database such as PostgreSQL, MySQL or SQLite.
+
+4. SQLAlchemy in FastAPI
+In your AI Document Intelligence project, suppose you want to store:
+- Uploaded document names
+- Upload timestamps
+- Document metadata
+- User information
+
+- SQL is a query language used to communicate with relational databases.
+- SQLAlchemy is a Python toolkit/ORM that helps applications interact with relational databases.
+
+
+What is an engine?
+An engine is the central object SQLAlchemy uses to manage communication with the database.
+
+It knows:
+- Which database to connect to.
+- How to establish database connections.
+- How to execute SQL statements.
+- How to manage connection pooling (where supported).
+
+What is a database session?
+A session is an object that allows our Python application to interact with the database.
+
+But notice that SessionLocal itself is not a session.
+It is a session factory: whenever we call it, it creates a new session
+
+- flush() sends pending SQL statements to the database within the current transaction.
+- commit() commits the transaction, making changes permanent.
+
+One important thing: Base only registers model definitions. It does not automatically create database tables.
+
+FastAPI calls get_db() and injects the yielded session into the db parameter.
+
+
+1. Application starts
+   
+   create_engine() configures database connectivity.
+2. Session factory is created
+   
+   SessionLocal = sessionmaker(...)
+3. FastAPI receives a request
+   
+   An endpoint requests Depends(get_db).
+4. A session is created
+   
+   db = SessionLocal()
+5. Database operations execute
+   
+   SELECT, INSERT, UPDATE or DELETE.
+6. Request finishes
+   
+   finally executes and db.close() releases resources.
+
+   1. It accepts an optional conversation_id.
+2. It saves the user's question in SQLite.
+3. It retrieves previous messages from that conversation.
+4. It sends conversation history along with retrieved PDF context to Gemini.
+5. It saves Gemini's response.

@@ -314,10 +314,20 @@ from app.services.vector_store import VectorStore
 
 
 ##TEMPORARY CHECK
-from app.services.document_service import vector_store
+# from app.services.document_service import vector_store
 
-for chunk in vector_store.chunks:
-    if chunk.get("file_hash"):
-        print("Filename:", chunk["filename"])
-        print("Hash:", chunk["file_hash"])
-        break
+# for chunk in vector_store.chunks:
+#     if chunk.get("file_hash"):
+#         print("Filename:", chunk["filename"])
+#         print("Hash:", chunk["file_hash"])
+#         break
+
+
+##TEST DATABASE.PY
+# from app.database.connection import engine
+
+# connection = engine.connect()
+
+# print("Database connected successfully!")
+
+# connection.close()
