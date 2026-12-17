@@ -32,6 +32,15 @@ async def upload_document(file: UploadFile = File(...)):
             status_code=400,
             detail="Uploaded file is empty"
         )
+        
+        
+    MAX_FILE_SIZE = 10 * 1024 * 1024  # 10 MB
+
+    if len(contents) > MAX_FILE_SIZE:
+        raise HTTPException(
+            status_code=413,
+            detail="File size exceeds the 10 MB limit"
+        )
 
     # Step 1: Generate SHA-256 hash
     file_hash = calculate_file_hash(contents)
@@ -70,9 +79,15 @@ async def upload_document(file: UploadFile = File(...)):
         }
 
     except ValueError as e:
+        if file_path.exists():
+            file_path.unlink()
         raise HTTPException(status_code=422, detail=str(e))
 
     except Exception:
+        
+        if file_path.exists():
+            file_path.unlink()
+            
         raise HTTPException(
             status_code=500,
             detail="PDF processing failed"

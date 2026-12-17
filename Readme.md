@@ -81,3 +81,10 @@ How it works:
 - Takes the PDF's bytes as input.
 - SHA-256 generates a unique 64-character hexadecimal hash.
 - Identical file contents produce the same hash, regardless of filename
+
+
+- Empty files → 400
+- Files over 10 MB → 413
+- Corrupted PDFs → 422
+- Failed uploads → automatic file cleanup
+- Duplicate PDFs → 409
