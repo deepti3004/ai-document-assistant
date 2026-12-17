@@ -2,13 +2,14 @@ from app.services.pdf_service import extract_pages_from_pdf
 from app.utils.text_chunker import chunk_pages
 from app.services.embedding_service import generate_embeddings
 from app.services.vector_store import VectorStore
+import hashlib
 
 
 # Create one vector store instance
 vector_store = VectorStore()
 
 
-def process_document(pdf_path, filename, document_id):
+def process_document(pdf_path, filename, document_id, file_hash):
 
     # Step 1: Extract text page by page
     pages = extract_pages_from_pdf(pdf_path)
@@ -26,6 +27,7 @@ def process_document(pdf_path, filename, document_id):
     for chunk in chunks:
         chunk["filename"] = filename
         chunk["document_id"] = document_id
+        chunk["file_hash"] = file_hash
 
     # Step 4: Generate embeddings from chunk text
     texts = [chunk["text"] for chunk in chunks]
@@ -86,3 +88,7 @@ def delete_document(document_id):
         "document_id": document_id,
         "deleted_chunks": deleted_count
     }
+    
+    
+def calculate_file_hash(file_content):
+    return hashlib.sha256(file_content).hexdigest()

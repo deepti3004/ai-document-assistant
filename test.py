@@ -286,9 +286,38 @@ from app.services.vector_store import VectorStore
 # print("After deletion:", len(store.chunks))
 # print("FAISS vectors:", store.index.ntotal)
 
-print("\nReloading vector store...")
+# print("\nReloading vector store...")
 
-new_store = VectorStore()
+# new_store = VectorStore()
 
-print("Reloaded chunks:", len(new_store.chunks))
-print("Reloaded vectors:", new_store.index.ntotal)
+# print("Reloaded chunks:", len(new_store.chunks))
+# print("Reloaded vectors:", new_store.index.ntotal)
+
+
+##TESTING THE HASH FUNCTION
+# from app.services.document_service import calculate_file_hash
+
+# file1 = b"Hello PDF"
+# file2 = b"Hello PDF"
+# file3 = b"Different PDF"
+
+# hash1 = calculate_file_hash(file1)
+# hash2 = calculate_file_hash(file2)
+# hash3 = calculate_file_hash(file3)
+
+# print("Hash 1:", hash1)
+# print("Hash 2:", hash2)
+# print("Hash 3:", hash3)
+
+# print("Same content:", hash1 == hash2)
+# print("Different content:", hash1 != hash3)
+
+
+##TEMPORARY CHECK
+from app.services.document_service import vector_store
+
+for chunk in vector_store.chunks:
+    if chunk.get("file_hash"):
+        print("Filename:", chunk["filename"])
+        print("Hash:", chunk["file_hash"])
+        break

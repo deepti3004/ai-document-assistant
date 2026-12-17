@@ -6,7 +6,8 @@ from uuid import uuid4
 from app.services.document_service import (
     process_document,
     get_all_documents,
-    delete_document
+    delete_document,
+    calculate_file_hash
 )
 
 # prefix: Every endpoint defined in this router starts with /documents.
@@ -65,6 +66,7 @@ async def upload_document(file: UploadFile = File(...)):
     # Step 2: Read the uploaded file.
     # await waits for the asynchronous read operation to complete.
     contents = await file.read()
+    file_hash = calculate_file_hash(contents)
 
     # Step 3: Check whether the uploaded file is empty.
     if not contents:
@@ -106,7 +108,8 @@ async def upload_document(file: UploadFile = File(...)):
         result = process_document(
             file_path,
             file.filename,
-            document_id
+            document_id,
+            file_hash
         )
 
         # Step 8: Return the upload and processing information.

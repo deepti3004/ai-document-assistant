@@ -69,3 +69,15 @@ Stores document information
 
 
 FAISS tells you which document chunk is relevant, while Pickle helps you retrieve the actual content of that chunk.
+
+We'll implement it in small steps:
+1. Generate a file hash.
+2. Store the hash with document metadata.
+3. Reject duplicate uploads.
+4. Test the behavior.
+
+Create a SHA-256 hashing function
+How it works:
+- Takes the PDF's bytes as input.
+- SHA-256 generates a unique 64-character hexadecimal hash.
+- Identical file contents produce the same hash, regardless of filename
