@@ -152,3 +152,7 @@ FastAPI calls get_db() and injects the yielded session into the db parameter.
 3. It retrieves previous messages from that conversation.
 4. It sends conversation history along with retrieved PDF context to Gemini.
 5. It saves Gemini's response.
+
+
+- limit = How many records?
+- offset = From where should fetching start (how many records to skip)

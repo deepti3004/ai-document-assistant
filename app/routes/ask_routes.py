@@ -51,6 +51,10 @@ def ask_question(request: AskRequest, db: Session = Depends(get_db)):  # Receive
             role="user",  # Identifies the sender as the user
             content=request.query  # Stores the actual question asked by the user
         )
+        
+        # Generate a title from the first question
+        if conversation.title == "New Conversation":
+            conversation.title = request.query[:50]
 
         db.add(user_message)  # Adds the new message to the database session
         db.commit()  # Saves the user's message permanently in the database

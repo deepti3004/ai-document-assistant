@@ -3,7 +3,7 @@
 # 3. db.commit() saves it to SQLite.
 # 4. db.refresh() retrieves its generated ID and database values.
 
-from fastapi import APIRouter, Depends, HTTPException
+from fastapi import APIRouter, Depends, HTTPException, Query
 from sqlalchemy.orm import Session
 from pydantic import BaseModel
 
@@ -84,6 +84,8 @@ def add_message(
 @router.get("/{conversation_id}/messages")
 def get_conversation_messages(
     conversation_id: int,
+    limit: int = Query(default=20, ge=1, le=100),
+    offset: int = Query(default=0, ge=0),
     db: Session = Depends(get_db)
 ):
     conversation = db.query(Conversation).filter(
@@ -98,7 +100,13 @@ def get_conversation_messages(
 
     messages = db.query(Message).filter(
         Message.conversation_id == conversation_id
-    ).order_by(Message.created_at, Message.id).all()
+    ).order_by(Message.id).offset(offset).limit(limit).all()
+    
+    if limit < 1 or offset < 0:
+        raise HTTPException(
+            status_code=400,
+            detail="limit must be positive and offset cannot be negative"
+        )
 
     return {
         "conversation_id": conversation_id,
@@ -112,4 +120,50 @@ def get_conversation_messages(
             }
             for message in messages
         ]
+    }
+
+
+
+@router.get("/")
+def get_all_conversations(db: Session = Depends(get_db)):
+
+    conversations = db.query(Conversation).order_by(
+        Conversation.created_at.desc()
+    ).all()
+
+    return {
+        "total_conversations": len(conversations),
+        "conversations": [
+            {
+                "conversation_id": conversation.id,
+                "title": conversation.title,
+                "created_at": conversation.created_at
+            }
+            for conversation in conversations
+        ]
+    }
+    
+    
+@router.delete("/{conversation_id}")
+def delete_conversation(
+    conversation_id: int,
+    db: Session = Depends(get_db)
+):
+
+    conversation = db.query(Conversation).filter(
+        Conversation.id == conversation_id
+    ).first()
+
+    if not conversation:
+        raise HTTPException(
+            status_code=404,
+            detail="Conversation not found"
+        )
+
+    db.delete(conversation)
+    db.commit()
+
+    return {
+        "message": "Conversation deleted successfully",
+        "conversation_id": conversation_id
     }
