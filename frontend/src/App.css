@@ -274,3 +274,24 @@
 .delete-document-btn:hover {
   background: #b91c1c;
 }
+
+.upload-message {
+  font-size: 13px;
+  margin-top: 8px;
+  color: #16a34a;
+  overflow-wrap: anywhere;
+}
+
+
+.chat-error {
+  color: #dc2626;
+  background: #fee2e2;
+  padding: 10px 14px;
+  border-radius: 6px;
+  font-size: 14px;
+}
+
+
+.message.assistant p {
+  color: #64748b;
+}

@@ -25,6 +25,10 @@ function App() {
   // Stores uploaded documents
   const [documents, setDocuments] = useState([]);
 
+  const [uploadMessage, setUploadMessage] = useState("");
+
+  const [chatError, setChatError] = useState("");
+
   // Fetches uploaded documents from the backend
   const fetchDocuments = useCallback(async () => {
     try {
@@ -129,6 +133,8 @@ function App() {
     try {
       setLoading(true);
       setQuery("");
+      setUploadMessage("");
+      setChatError("");
 
       const response = await fetch(`${API_URL}/documents/ask`, {
         method: "POST",
@@ -194,10 +200,16 @@ function App() {
       const data = await response.json();
 
       if (!response.ok) {
-        throw new Error(data.detail || "PDF upload failed");
+        throw new Error(
+          typeof data.detail === "string"
+            ? data.detail
+            : data.detail?.message || JSON.stringify(data.detail),
+        );
       }
 
       alert("PDF uploaded successfully!");
+
+      setUploadMessage("Document uploaded successfully!");
 
       // Refresh the uploaded documents list
       await fetchDocuments();
@@ -206,6 +218,11 @@ function App() {
     } catch (error) {
       console.error("Upload error:", error);
       alert(error.message);
+      setUploadMessage(
+        typeof error.message === "string"
+          ? error.message
+          : JSON.stringify(error.message),
+      );
     } finally {
       setUploading(false);
       event.target.value = "";
@@ -320,6 +337,7 @@ function App() {
               disabled={uploading}
             />
           </div>
+          {uploadMessage && <p className="upload-message">{uploadMessage}</p>}
         </header>
 
         {/* Chat Messages */}
@@ -362,6 +380,13 @@ function App() {
               </div>
             ))
           )}
+          {loading && (
+            <div className="message assistant">
+              <strong>Assistant</strong>
+              <p>Thinking...</p>
+            </div>
+          )}
+          {chatError && <p className="chat-error">{chatError}</p>}
         </section>
 
         {/* Message Input */}
