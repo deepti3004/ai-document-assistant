@@ -81,6 +81,7 @@ def add_message(
         "content": message.content
     }
     
+
 @router.get("/{conversation_id}/messages")
 def get_conversation_messages(
     conversation_id: int,
@@ -88,6 +89,9 @@ def get_conversation_messages(
     offset: int = Query(default=0, ge=0),
     db: Session = Depends(get_db)
 ):
+    
+    
+    # Check whether the conversation exists
     conversation = db.query(Conversation).filter(
         Conversation.id == conversation_id
     ).first()
@@ -98,29 +102,31 @@ def get_conversation_messages(
             detail="Conversation not found"
         )
 
+    # Fetch messages with pagination
     messages = db.query(Message).filter(
         Message.conversation_id == conversation_id
     ).order_by(Message.id).offset(offset).limit(limit).all()
-    
-    if limit < 1 or offset < 0:
-        raise HTTPException(
-            status_code=400,
-            detail="limit must be positive and offset cannot be negative"
-        )
+
+    # Prepare message data including source citations
+    message_list = [
+        {
+            "message_id": message.id,
+            "role": message.role,
+            "content": message.content,
+            "created_at": message.created_at,
+            "sources": message.sources
+        }
+        for message in messages
+    ]
 
     return {
         "conversation_id": conversation_id,
-        "total_messages": len(messages),
-        "messages": [
-            {
-                "message_id": message.id,
-                "role": message.role,
-                "content": message.content,
-                "created_at": message.created_at
-            }
-            for message in messages
-        ]
+        "total_messages": db.query(Message).filter(
+            Message.conversation_id == conversation_id
+        ).count(),
+        "messages": message_list
     }
+
 
 
 

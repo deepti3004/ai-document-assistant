@@ -1,4 +1,4 @@
-from sqlalchemy import Column, Integer, String, Text, DateTime, ForeignKey
+from sqlalchemy import Column, Integer, String, Text, DateTime, ForeignKey, JSON
 from sqlalchemy.orm import relationship
 from datetime import datetime, timezone
 
@@ -45,6 +45,8 @@ class Message(Base):
         DateTime,
         default=lambda: datetime.now(timezone.utc)
     )
+    
+    sources = Column(JSON, nullable=True)
 
     conversation = relationship(
         "Conversation",

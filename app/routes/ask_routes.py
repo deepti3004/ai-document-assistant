@@ -120,11 +120,13 @@ def ask_question(request: AskRequest, db: Session = Depends(get_db)):  # Receive
         assistant_message = Message(
             conversation_id=conversation.id,
             role="assistant",
-            content=answer
+            content=answer,
+            sources=sources
         )
 
-    db.add(assistant_message)
-    db.commit()
+        db.add(assistant_message)
+        db.commit()
+        db.refresh(assistant_message)
     
     
     return {  # Returns the API response as JSON

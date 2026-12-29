@@ -2,6 +2,8 @@ python -m uvicorn app.main:app --reload
 
 Swagger URL: http://127.0.0.1:8000/docs
 
+frontend would be run on frontend folder and backend on the root directory
+
 - Step 1 – Embeddings: Convert text chunks into vectors.
 - Step 2 – FAISS: Store and search vectors.
 - Step 3 – Retrieval: Find relevant chunks for a question.
@@ -156,3 +158,15 @@ FastAPI calls get_db() and injects the yielded session into the db parameter.
 
 - limit = How many records?
 - offset = From where should fetching start (how many records to skip)
+
+
+Why? Your frontend runs on port 5173, while FastAPI runs on port 8000. Browsers restrict cross-origin requests unless the backend permits them.
+
+
+Why JSON?
+
+Each assistant response can have multiple sources, so we can store them as a list of objects:
+
+Important: Base.metadata.create_all() does not add columns to existing tables. We'll migrate your SQLite database separately in the next step. Don't delete chat_history.db.
+
+
