@@ -1,0 +1,26 @@
+
+# Python virtual environment
+venv/
+__pycache__/
+*.pyc
+
+# Environment variables
+.env
+.env.*
+
+# Database
+*.db
+
+# Uploaded documents
+uploads/
+
+# FAISS storage
+storage/
+
+# Frontend dependencies and build files
+frontend/node_modules/
+frontend/dist/
+
+# Git files
+.git/
+.gitignore
