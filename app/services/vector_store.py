@@ -31,8 +31,8 @@ METADATA_PATH = STORAGE_DIR / "chunks.pkl"
 class VectorStore:
 
     # Constructor: automatically runs whenever we create a VectorStore object.
-    # dimension=384 means each embedding contains 384 numerical values.
-    def __init__(self, dimension=384):
+    # dimension=768 means each embedding contains 768 numerical values.
+    def __init__(self, dimension=768):
 
         # Create the storage folder if it doesn't already exist.
         # exist_ok=True prevents an error if the folder already exists.
@@ -44,6 +44,13 @@ class VectorStore:
 
             # Load the previously saved FAISS index from disk.
             self.index = faiss.read_index(str(INDEX_PATH))
+            
+            # Ensure the saved index matches the new embedding dimension
+            if self.index.d != dimension:
+                raise ValueError(
+                    f"FAISS dimension mismatch: expected {dimension}, "
+                    f"but found {self.index.d}. Rebuild the index."
+                )
 
             # Open the metadata file in binary read mode ("rb").
             with open(METADATA_PATH, "rb") as file:

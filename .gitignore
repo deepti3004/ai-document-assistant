@@ -1,9 +1,41 @@
+
+# Environment variables
+.env
+.env.*
+!.env.example
+
+# Python
 venv/
 __pycache__/
 *.py[cod]
-.env
+.pytest_cache/
+.mypy_cache/
+.coverage
+
+# Database
+*.db
+*.sqlite
+*.sqlite3
+
+# Uploaded files
 uploads/
 *.pdf
+
+# FAISS storage
 storage/
-# Local SQLite database
-chat_history.db
+
+# Frontend
+frontend/node_modules/
+frontend/dist/
+
+# IDE
+.vscode/
+.idea/
+
+# OS files
+.DS_Store
+Thumbs.db
+
+# Python virtual environments
+venv/
+.venv/

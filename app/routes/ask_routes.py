@@ -1,4 +1,3 @@
-
 from fastapi import APIRouter, HTTPException, Depends  # Imports FastAPI tools for creating routes, handling errors, and injecting dependencies
 from pydantic import BaseModel  # Imports BaseModel to define and validate request data
 from sqlalchemy.orm import Session  # Imports Session to interact with the database
@@ -82,7 +81,10 @@ def ask_question(request: AskRequest, db: Session = Depends(get_db)):  # Receive
     conversation_history
     )
 
-    query_embedding = generate_embeddings([standalone_query])[0]  # Converts the question into a numerical vector
+    query_embedding = generate_embeddings(
+    [standalone_query],
+    task_type="RETRIEVAL_QUERY"
+    )[0] # Converts the question into a numerical vector
 
     # Searches FAISS for relevant document chunks
     results = vector_store.search(  # Calls the search method of the FAISS vector store

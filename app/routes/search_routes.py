@@ -36,7 +36,10 @@ def search_documents(request: SearchRequest):
             detail="top_k must be at least 1"
         )
 
-    query_embedding = generate_embeddings([request.query])[0]
+    query_embedding = generate_embeddings(
+    [request.query],
+    task_type="RETRIEVAL_QUERY"
+    )[0]
 
     results = vector_store.search(
         query_embedding,
